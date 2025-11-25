@@ -1,0 +1,121 @@
+<%- include('includes/header') %>
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            
+            <div class="card shadow-lg border-0" style="border-radius: 20px; overflow: hidden;">
+                
+                <div class="card-header p-4 text-white" style="background: linear-gradient(135deg, #2980b9, #6dd5ed);">
+                    <h2 class="fw-bold m-0 d-flex align-items-center">
+                        <i class="bi bi-journal-plus me-3"></i>Add New Paper
+                    </h2>
+                    <p class="mb-0 mt-2 opacity-90" style="font-size: 1rem;">
+                        Combine individual papers into a structured subject resource for students.
+                    </p>
+                </div>
+
+                <div class="card-body p-5 bg-white">
+                    
+                    <form action="/pyq/screens" method="POST" class="needs-validation" novalidate>
+                        
+                        <h5 class="fw-bold text-secondary mb-4 border-bottom pb-2">
+                            <i class="bi bi-info-circle-fill me-2 text-primary"></i>Subject Details
+                        </h5>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-8 mb-3">
+                                <label for="screenName" class="form-label fw-bold text-muted small text-uppercase">Subject Title</label>
+                                <input type="text" class="form-control form-control-lg bg-light" id="screenName" name="screenName" placeholder="e.g., Data Structures & Algorithms" required style="border-radius: 10px;">
+                                <div class="invalid-feedback">Please provide a valid subject title.</div>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="examType" class="form-label fw-bold text-muted small text-uppercase">Exam Type</label>
+                                <select class="form-select form-select-lg bg-light" id="examType" name="examType" required style="border-radius: 10px;">
+                                    <option selected disabled value="">Select Type...</option>
+                                    <option value="1st In-Term">1st In-Term</option>
+                                    <option value="2nd In-Term">2nd In-Term</option>
+                                    <option value="3rd In-Term">3rd In-Term</option>
+                                    <option value="End-Term">End-Term</option>
+                                </select>
+                                <div class="invalid-feedback">Required.</div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-5 p-3 rounded" style="background-color: #f8f9fa;">
+                            <div class="col-md-4 mb-3">
+                                <label for="course" class="form-label fw-bold text-muted small">Course</label>
+                                <select class="form-select" id="course" name="course" required>
+                                    <option selected disabled value="">Choose Course...</option>
+                                    <option value="btech">B.Tech</option>
+                                    <option value="bca">BCA</option>
+                                    <option value="mca">MCA</option>
+                                </select>
+                                <div class="invalid-feedback">Select a course.</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="semester" class="form-label fw-bold text-muted small">Semester</label>
+                                <input type="number" class="form-control" id="semester" name="semester" min="1" max="8" required placeholder="e.g., 4">
+                                <div class="invalid-feedback">Enter semester (1-8).</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="year" class="form-label fw-bold text-muted small">Year</label>
+                                <input type="number" class="form-control" id="year" name="year" required placeholder="e.g., 2024">
+                                <div class="invalid-feedback">Enter exam year.</div>
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold text-secondary mb-3 border-bottom pb-2">
+                            <i class="bi bi-paperclip me-2 text-primary"></i>Attach Question Papers
+                        </h5>
+                        <p class="text-muted small mb-4">
+                            Select the raw paper images from your library to include. <a href="/papers" target="_blank" class="text-decoration-none fw-bold">Upload more here</a>.
+                        </p>
+
+                        <div class="row row-cols-2 row-cols-md-4 row-cols-lg-5 g-3 mb-5" style="max-height: 400px; overflow-y: auto;">
+                            <% for(let paper of papers) { %>
+                                <div class="col">
+                                    <div class="card h-100 border shadow-sm position-relative">
+                                        <label for="paper-<%= paper._id %>" class="h-100 w-100 cursor-pointer" style="cursor: pointer;">
+                                            
+                                            <div class="position-absolute top-0 start-0 p-2 z-1">
+                                                <input class="form-check-input border-2 border-primary shadow-sm" type="checkbox" value="<%= paper._id %>" id="paper-<%= paper._id %>" name="papers[]" style="width: 1.4em; height: 1.4em;">
+                                            </div>
+                                            
+                                            <div class="bg-light text-center pt-3" style="border-radius: 5px 5px 0 0;">
+                                                <img src="<%= paper.url %>" class="img-fluid" alt="paper" style="height: 100px; object-fit: contain;">
+                                            </div>
+
+                                            <div class="card-body p-2 text-center bg-white">
+                                                <small class="text-truncate d-block fw-bold text-dark" style="font-size: 0.75rem;">
+                                                    <%= paper.filename %>
+                                                </small>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            <% } %>
+                            
+                            <% if(papers.length === 0) { %>
+                                <div class="col-12 text-center py-4">
+                                    <p class="text-muted">No papers found in library.</p>
+                                    <a href="/papers" class="btn btn-sm btn-outline-primary">Go to Library to Upload</a>
+                                </div>
+                            <% } %>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-success btn-lg shadow fw-bold" style="border-radius: 50px; padding: 12px;">
+                                <i class="bi bi-check-circle-fill me-2"></i> Publish Collection
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+            </div>
+    </div>
+</div>
+
+<%- include('includes/footer') %>

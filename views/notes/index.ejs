@@ -1,0 +1,216 @@
+<%- include('../includes/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4 mt-4">
+    
+    <div class="d-flex align-items-center">
+        <a href="/pyq" class="text-decoration-none me-3 icon-hover-effect">
+            <i class="bi bi-arrow-left-circle-fill text-primary" style="font-size: 2.5rem;"></i>
+        </a>
+        <div>
+            <h1 class="fw-bold text-dark m-0">
+                Study Material Repository
+            </h1>
+            <p class="text-muted mb-0" style="font-size: 1.05rem;">
+                Access lecture notes, summaries, and reference materials.
+            </p>
+        </div>
+    </div>
+    
+    <a href="/notes/new" class="btn text-white shadow-sm" style="background: linear-gradient(135deg, #1abc9c, #16a085); border-radius: 50px; padding: 10px 25px; font-weight: 600;">
+        <i class="bi bi-cloud-arrow-up-fill me-2"></i>Upload Material
+    </a>
+</div>
+
+<div class="card mb-5 shadow-sm border-0">
+    <div class="card-body bg-white rounded">
+        <form action="/notes" method="GET" class="row g-3 align-items-end">
+            
+            <div class="col-md-3">
+                <label class="form-label fw-bold small text-muted">Resource Type</label>
+                <select class="form-select bg-light border-0 shadow-sm" name="category">
+                    <option value="">All Types</option>
+                    <option value="Handwritten Notes" <%= filters.category === 'Handwritten Notes' ? 'selected' : '' %>>Handwritten</option>
+                    <option value="Lecture Slides (PPT)" <%= filters.category === 'Lecture Slides (PPT)' ? 'selected' : '' %>>PPTs</option>
+                    <option value="Book / PDF" <%= filters.category === 'Book / PDF' ? 'selected' : '' %>>Books/PDFs</option>
+                    <option value="Solved Papers" <%= filters.category === 'Solved Papers' ? 'selected' : '' %>>Solved Papers</option>
+                    <option value="Other" <%= filters.category === 'Other' ? 'selected' : '' %>>Other</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="course" class="form-label fw-bold small text-muted">Course</label>
+                <select class="form-select bg-light border-0 shadow-sm" id="course" name="course">
+                    <option value="">All Courses</option>
+                    <option value="btech" <%= filters.course === 'btech' ? 'selected' : '' %>>B.Tech</option>
+                    <option value="bca" <%= filters.course === 'bca' ? 'selected' : '' %>>BCA</option>
+                    <option value="mca" <%= filters.course === 'mca' ? 'selected' : '' %>>MCA</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="semester" class="form-label fw-bold small text-muted">Semester</label>
+                <input type="number" class="form-control bg-light border-0 shadow-sm" name="semester" placeholder="e.g. 3" value="<%= filters.semester || '' %>">
+            </div>
+            <div class="col-md-2">
+                <label for="year" class="form-label fw-bold small text-muted">Year</label>
+                <input type="number" class="form-control bg-light border-0 shadow-sm" name="year" placeholder="e.g. 2024" value="<%= filters.year || '' %>">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm" style="border-radius: 8px;">
+                    <i class="bi bi-funnel-fill me-1"></i> Filter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <% for(let note of notes) { %>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm border-0" style="border-radius: 12px; transition: transform 0.2s;">
+                <div class="card-body d-flex flex-column">
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="text-primary fw-bold text-uppercase mb-0" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                            <%= note.subject %>
+                        </h6>
+                        <span class="badge rounded-pill px-2" 
+                              style="background-color: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; font-size: 0.65rem; font-weight: 600;">
+                            <%= note.category %>
+                        </span>
+                    </div>
+
+                    <h5 class="card-title fw-bold text-dark text-truncate mb-3" title="<%= note.title %>">
+                        <%= note.title %>
+                    </h5>
+                    
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="px-2 py-1 rounded small fw-bold" style="background-color: #f8f9fa; color: #555; border: 1px solid #e9ecef; font-size: 0.75rem;">
+                            <i class="bi bi-mortarboard-fill me-1 text-primary"></i><%= note.course.toUpperCase() %>
+                        </span>
+                        <span class="px-2 py-1 rounded small fw-bold" style="background-color: #f8f9fa; color: #555; border: 1px solid #e9ecef; font-size: 0.75rem;">
+                             Sem <%= note.semester %>
+                        </span>
+                        <span class="px-2 py-1 rounded small fw-bold" style="background-color: #f8f9fa; color: #555; border: 1px solid #e9ecef; font-size: 0.75rem;">
+                             <%= note.year %>
+                        </span>
+                    </div>
+
+                    <!-- <p class="card-text text-muted small mb-3 border-top pt-2">
+                        <i class="bi bi-person-circle me-1"></i> Uploaded by <strong><%= note.owner.username %></strong>
+                    </p> -->
+
+                    <div class="mt-auto pt-3 border-top d-flex align-items-center gap-2" style="border-color: #f0f4f8 !important;">
+                        
+                        <a href="<%= currUser ? 'https://docs.google.com/viewer?url=' + note.pdfUrl : '/login' %>" 
+                            target="<%= currUser ? '_blank' : '_self' %>" 
+                            class="btn btn-outline-primary btn-sm fw-bold flex-grow-1">
+                                <i class="bi bi-eye-fill"></i> Preview
+                            </a>
+
+                            <a href="<%= currUser ? note.pdfUrl.replace('/upload/', '/upload/fl_attachment/') : '/login' %>" 
+                            class="btn btn-success btn-sm fw-bold flex-grow-1 text-white">
+                                <i class="bi bi-download"></i> Download
+                            </a>
+                        
+                        <% if(currUser && !note.owner._id.equals(currUser._id)) { %>
+                            <button type="button" class="btn btn-light text-secondary border btn-sm px-2" title="Report Issue" data-bs-toggle="modal" data-bs-target="#reportModal-<%= note._id %>">
+                                <i class="bi bi-flag-fill"></i>
+                            </button>
+                        <% } %>
+
+                        <% if(currUser && note.owner._id.equals(currUser._id)) { %>
+                            
+                            <form method="POST" action="/notes/<%= note._id %>?_method=DELETE" onsubmit="return confirm('Delete this note permanently?');">
+                                <button type="submit" class="btn btn-light text-danger border btn-sm px-2" title="Delete">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
+                            </form>
+                        <% } %>
+                    </div>
+
+                </div>
+            </div>
+            
+            <% if(currUser && !note.owner._id.equals(currUser._id)) { %>
+                <div class="modal fade" id="reportModal-<%= note._id %>" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+                            <div class="modal-header bg-danger text-white">
+                                <h5 class="modal-title fw-bold fs-6"><i class="bi bi-exclamation-triangle-fill me-2"></i>Report Material</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form action="/report/Note/<%= note._id %>" method="POST">
+                                <div class="modal-body p-4">
+                                    <p class="text-muted small mb-3">Help us keep EduQuest clean. Why are you reporting this?</p>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold small">Reason</label>
+                                        <select class="form-select bg-light" name="reason" required>
+                                            <option value="Wrong Subject/Course">Wrong Subject or Course</option>
+                                            <option value="Spam">Spam / Irrelevant</option>
+                                            <option value="Inappropriate Content">Inappropriate Content</option>
+                                            <option value="File Not Opening">File Not Opening / Corrupt</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold small">Description (Optional)</label>
+                                        <textarea class="form-control bg-light" name="description" rows="3" placeholder="Additional details..."></textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer bg-light border-0">
+                                    <button type="button" class="btn btn-light rounded-pill btn-sm fw-bold border" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-danger rounded-pill btn-sm fw-bold px-4">Submit Report</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            <% } %>
+
+        </div>
+    <% } %>
+</div>
+
+<% if (totalPages > 1) { %>
+    <nav aria-label="Page navigation" class="mt-5 mb-4">
+        <ul class="pagination justify-content-center">
+            
+            <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>">
+                <a class="page-link rounded-pill px-3 me-2 shadow-sm" 
+                   href="/notes?page=<%= currentPage - 1 %>&course=<%= filters.course || '' %>&semester=<%= filters.semester || '' %>&year=<%= filters.year || '' %>&category=<%= filters.category || '' %>"
+                   style="border: none; color: #34495e;">
+                    <i class="bi bi-arrow-left"></i> Previous
+                </a>
+            </li>
+
+            <li class="page-item disabled">
+                <span class="page-link border-0 bg-transparent text-muted fw-bold">
+                    Page <%= currentPage %> of <%= totalPages %>
+                </span>
+            </li>
+
+            <li class="page-item <%= currentPage === totalPages ? 'disabled' : '' %>">
+                <a class="page-link rounded-pill px-3 ms-2 shadow-sm" 
+                   href="/notes?page=<%= currentPage + 1 %>&course=<%= filters.course || '' %>&semester=<%= filters.semester || '' %>&year=<%= filters.year || '' %>&category=<%= filters.category || '' %>"
+                   style="border: none; color: #34495e;">
+                    Next <i class="bi bi-arrow-right"></i>
+                </a>
+            </li>
+            
+        </ul>
+    </nav>
+<% } %>
+
+<% if(notes.length === 0) { %>
+    <div class="text-center py-5">
+        <div class="mb-3">
+            <i class="bi bi-folder2-open text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
+        </div>
+        <h4 class="text-secondary fw-bold">Repository Empty</h4>
+        <p class="text-muted">No study materials match your filter.</p>
+    </div>
+<% } %>
+
+<%- include('../includes/footer') %>

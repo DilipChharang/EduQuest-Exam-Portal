@@ -1,0 +1,300 @@
+/* === FINAL STABLE THEME (No Shaking) === */
+
+body {
+    background-color: #f0f8ff; /* AliceBlue */
+    font-family: 'Segoe UI', sans-serif;
+    color: #4a5568; 
+}
+
+/* --- 1. Navbar (Bilkul Stable) --- */
+.navbar {
+    background: linear-gradient(to right, #2980b9, #6dd5ed) !important;
+    padding: 0.8rem 0;
+    box-shadow: 0 4px 10px rgba(109, 213, 237, 0.3);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.6rem;
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.nav-link {
+    color: rgba(255, 255, 255, 0.95) !important;
+    font-weight: 500;
+    margin: 0 5px;
+    padding: 8px 15px;
+    border-radius: 20px;
+    transition: background-color 0.3s, color 0.3s; 
+    /* Transform hata diya taaki menu na hile */
+}
+
+.nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff !important;
+}
+
+/* --- 2. Cards (The Main Fix) --- */
+.card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    
+    /* FIX: Hum pehle se hi 4px ka transparent border laga rahe hain */
+    /* Taaki hover karne par size na badhe aur screen na hile */
+    border: none;
+    border-top: 4px solid transparent; 
+}
+
+.card:hover {
+    /* Sirf rang badlega, size wahi rahega */
+    border-top: 4px solid #6dd5ed; 
+    
+    /* Halka sa lift (Sirf 2 pixel) */
+    transform: translateY(-2px); 
+    box-shadow: 0 10px 20px rgba(41, 128, 185, 0.15); 
+}
+
+.card-title {
+    color: #2c3e50;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.card-subtitle {
+    color: #3498db;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* --- 3. Buttons (Pill Shape) --- */
+.btn-primary {
+    background-color: #3498db;
+    border: none;
+    border-radius: 50px;
+    padding: 8px 24px;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(52, 152, 219, 0.2);
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: #2980b9;
+    transform: translateY(-1px);
+}
+
+.btn-success {
+    background-color: #1abc9c;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 28px;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(26, 188, 156, 0.2);
+}
+.btn-success:hover { background-color: #16a085; }
+
+.btn-warning {
+    background-color: #f39c12;
+    border: none;
+    border-radius: 50px;
+    color: white;
+}
+.btn-warning:hover { background-color: #d35400; color: white; }
+
+.btn-danger {
+    background-color: #e74c3c;
+    border: none;
+    border-radius: 50px;
+}
+.btn-danger:hover { background-color: #c0392b; }
+
+/* --- 4. Inputs --- */
+.form-control, .form-select {
+    border-radius: 12px;
+    border: 1px solid #d1d5db;
+    padding: 10px 15px;
+}
+.form-control:focus, .form-select:focus {
+    border-color: #6dd5ed;
+    box-shadow: 0 0 0 3px rgba(109, 213, 237, 0.2);
+}
+
+/* --- FOOTER: Matching Ocean Theme --- */
+footer {
+    margin-top: auto; /* Ye zaroori hai taaki footer hamesha neeche rahe */
+    
+    /* Navbar wala same gradient taaki match kare */
+    background: linear-gradient(to right, #2980b9, #6dd5ed);
+    
+    color: #ffffff; /* Text White */
+    padding: 1.5rem 0; /* Thoda space badhaya */
+    text-align: center;
+    
+    /* Upar ki taraf halki blue shadow (Glow effect) */
+    box-shadow: 0 -4px 10px rgba(109, 213, 237, 0.3);
+    
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+/* Footer ke andar agar koi link hai to wo kaisa dikhe */
+footer a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    margin: 0 5px;
+    transition: all 0.3s ease;
+}
+
+footer a:hover {
+    color: #e0f7fa; /* Hover par halka cyan color */
+    text-shadow: 0 0 5px rgba(255,255,255,0.8);
+    text-decoration: none;
+}
+
+footer i {
+    margin-right: 5px; /* Icons ke liye space */
+}
+
+/* --- SPECIAL NOTES BUTTON (Home Page Right Corner) --- */
+.btn-notes {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* Purple Gradient */
+    color: #ffffff;
+    border: none;
+    border-radius: 50px; /* Pill Shape */
+    padding: 10px 30px; /* Thoda bada size */
+    font-size: 1.1rem;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4); /* Purple Shadow */
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.btn-notes:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(118, 75, 162, 0.6);
+    color: #ffffff;
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%); /* Color Swap */
+}
+
+.btn-notes i {
+    margin-right: 8px; /* Icon ke baad gap */
+    font-size: 1.2rem;
+}
+
+/* Notes Page Navbar Icon Styling */
+.navbar-brand i {
+    margin-right: 8px;
+    font-size: 1.4rem;
+}
+
+/* Add Note Link ko thoda highlight karein */
+.navbar-nav .nav-link i {
+    margin-right: 5px;
+}
+
+/* --- BACK ARROW STYLE --- */
+.back-icon-link i {
+    font-size: 2.5rem; /* Icon ka size bada kiya */
+    color: #3498db; /* Sky Blue Color (Theme se match) */
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.back-icon-link:hover i {
+    color: #2980b9; /* Hover par thoda dark blue */
+    transform: translateX(-5px); /* Left side mein slide karega */
+}
+
+/* --- HEADER AUTH BUTTONS (Login/Signup) --- */
+.btn-auth {
+    background-color: rgba(255, 255, 255, 0.15); /* Halka transparent background */
+    border-radius: 50px; /* Pill Shape */
+    padding: 6px 20px !important; /* Button jaisi padding */
+    margin: 0 5px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-auth:hover {
+    background-color: #ffffff;
+    color: #2980b9 !important; /* Text Blue ho jayega */
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.btn-auth i {
+    margin-right: 6px;
+    font-size: 1.1rem;
+}
+
+/* --- LOGOUT BUTTON (Thoda alag dikhna chahiye) --- */
+.btn-logout {
+    background-color: rgba(231, 76, 60, 0.2); /* Halka Red Background */
+    border-radius: 50px;
+    padding: 6px 20px !important;
+    color: #ffd1d1 !important;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(231, 76, 60, 0.4);
+}
+
+.btn-logout:hover {
+    background-color: #e74c3c; /* Dark Red on Hover */
+    color: white !important;
+    box-shadow: 0 4px 10px rgba(231, 76, 60, 0.4);
+    transform: translateY(-2px);
+}
+/* --- CARD TOP ACTIONS (Premium Black & Blue Theme) --- */
+.card-actions {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    display: flex;
+    gap: 8px;
+    z-index: 5;
+}
+
+.btn-icon-action {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #ffffff; /* Default White Background */
+    border: 1px solid #e1e4e8; /* Halka Grey Border */
+    font-size: 0.95rem;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    cursor: pointer;
+}
+
+/* EDIT BUTTON: Dark Slate (Blackish Blue) */
+.btn-action-edit {
+    color: #2c3e50; /* Dark Black-Blue Text */
+}
+
+.btn-action-edit:hover {
+    background-color: #2c3e50; /* Hover par Dark Background */
+    color: #ffffff; /* Icon White */
+    border-color: #2c3e50;
+    transform: translateY(-2px); /* Thoda upar uthega */
+    box-shadow: 0 4px 8px rgba(44, 62, 80, 0.3);
+}
+
+/* DELETE BUTTON: Soft Red */
+.btn-action-delete {
+    color: #e74c3c;
+}
+
+.btn-action-delete:hover {
+    background-color: #e74c3c;
+    color: #ffffff;
+    border-color: #e74c3c;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+}

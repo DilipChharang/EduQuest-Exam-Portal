@@ -1,0 +1,270 @@
+<%- include('includes/header') %>
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-12">
+            
+            <div class="card shadow-lg border-0" style="border-radius: 20px;">
+                
+                <div class="card-header p-4 text-white d-flex justify-content-between align-items-center flex-wrap gap-3" 
+                     style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                    
+                    <div>
+                        <h2 class="fw-bold m-0" id="calcTitle"><i class="bi bi-calculator me-2"></i>Quick GPA Calculator</h2>
+                        <p class="mb-0 opacity-75 small" id="calcSubtitle">Calculate based on known Grades.</p>
+                    </div>
+
+                    <button class="btn btn-light text-primary fw-bold rounded-pill shadow-sm px-4" onclick="toggleCalculator()">
+                        <i class="bi bi-sliders me-2"></i> <span id="btnText">Switch to Advanced Mode</span>
+                    </button>
+                </div>
+
+                <div class="card-body p-4 table-responsive">
+                    
+                    <div id="simpleCalc">
+                        <table class="table table-borderless align-middle">
+                            <thead class="text-secondary text-uppercase small border-bottom">
+                                <tr>
+                                    <th>Subject</th>
+                                    <th style="width: 100px;">Credits</th>
+                                    <th style="width: 150px;">Grade Obtained</th>
+                                    <th style="width: 50px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="simpleRows">
+                                </tbody>
+                        </table>
+                        
+                        <div class="d-flex justify-content-between mt-3">
+                            <button class="btn btn-outline-primary rounded-pill btn-sm" onclick="addSimpleRow()">
+                                <i class="bi bi-plus-circle me-1"></i> Add Subject
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="advancedCalc" class="d-none">
+                        <div class="alert alert-warning small py-2 mb-3">
+                            <i class="bi bi-info-circle-fill me-2"></i> 
+                            <strong>Theory:</strong> 15% (T1) + 15% (T2) + 20% (Assign) + 50% (End) | 
+                            <strong>Practical:</strong> 50 (Int) + 50 (Ext)
+                        </div>
+
+                        <table class="table table-bordered align-middle text-center table-hover">
+                            <thead class="table-light text-secondary small text-uppercase">
+                                <tr>
+                                    <th style="width: 15%;">Subject</th>
+                                    <th style="width: 12%;">Type</th>
+                                    <th style="width: 8%;">Credit</th>
+                                    <th style="width: 12%; background-color: #f8f9fa;">Term 1 <br><span class="text-muted tiny-text">(Th:40)</span></th>
+                                    <th style="width: 12%; background-color: #f8f9fa;">Term 2 <br><span class="text-muted tiny-text">(Th:40)</span></th>
+                                    <th style="width: 12%; background-color: #fff3e0;">Assign <br><span class="text-muted tiny-text">(Th:20/Pr:50)</span></th>
+                                    <th style="width: 12%; background-color: #e8f5e9;">End <br><span class="text-muted tiny-text">(Th:100/Pr:50)</span></th>
+                                    <th style="width: 8%;">Total</th>
+                                    <th style="width: 5%;">GP</th>
+                                    <th style="width: 4%;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="advancedRows">
+                                </tbody>
+                        </table>
+
+                        <div class="d-flex justify-content-between mt-3">
+                            <button class="btn btn-outline-primary rounded-pill btn-sm" onclick="addAdvancedRow()">
+                                <i class="bi bi-plus-circle me-1"></i> Add Row
+                            </button>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    <div class="text-end">
+                        <h5 class="text-muted small">Calculated SGPA</h5>
+                        <h1 class="fw-bold text-success m-0" id="finalSGPA">0.00</h1>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .tiny-text { font-size: 0.6rem; }
+    .disabled-input { background-color: #e9ecef; cursor: not-allowed; opacity: 0.6; }
+</style>
+
+<script>
+    // --- TOGGLE LOGIC ---
+    let isAdvanced = false;
+
+    function toggleCalculator() {
+        isAdvanced = !isAdvanced;
+        
+        const simpleDiv = document.getElementById('simpleCalc');
+        const advancedDiv = document.getElementById('advancedCalc');
+        const btnText = document.getElementById('btnText');
+        const title = document.getElementById('calcTitle');
+        const subtitle = document.getElementById('calcSubtitle');
+
+        // Clear SGPA on switch
+        document.getElementById('finalSGPA').innerText = '0.00';
+
+        if(isAdvanced) {
+            simpleDiv.classList.add('d-none');
+            advancedDiv.classList.remove('d-none');
+            btnText.innerText = "Switch to Quick Mode";
+            title.innerHTML = '<i class="bi bi-journal-richtext me-2"></i>Advanced Marks Calculator';
+            subtitle.innerText = "Calculate based on Internal & External Marks.";
+            if(document.getElementById('advancedRows').children.length === 0) addAdvancedRow();
+        } else {
+            advancedDiv.classList.add('d-none');
+            simpleDiv.classList.remove('d-none');
+            btnText.innerText = "Switch to Advanced Mode";
+            title.innerHTML = '<i class="bi bi-calculator me-2"></i>Quick GPA Calculator';
+            subtitle.innerText = "Calculate based on known Grades.";
+            if(document.getElementById('simpleRows').children.length === 0) addSimpleRow();
+        }
+    }
+
+    // ==========================================
+    // 1. SIMPLE CALCULATOR LOGIC
+    // ==========================================
+    function addSimpleRow() {
+        const row = `
+        <tr class="simple-row">
+            <td><input type="text" class="form-control bg-light" placeholder="Subject"></td>
+            <td><input type="number" class="form-control bg-light simple-credit" value="3" min="1" oninput="calcSimpleSGPA()"></td>
+            <td>
+                <select class="form-select bg-light simple-grade" onchange="calcSimpleSGPA()">
+                    <option value="10">O (10)</option>
+                    <option value="9.5">A+ (9.5)</option>
+                    <option value="9">A (9)</option>
+                     <option value="8">B (8)</option>
+                    <option value="7">C (7)</option>
+                    <option value="6">D (6)</option>
+                    <option value="5">E (5)</option>
+                    <option value="0">F (0)</option>
+                </select>
+            </td>
+            <td><button class="btn btn-sm text-danger" onclick="removeRow(this, 'simple')"><i class="bi bi-x-lg"></i></button></td>
+        </tr>`;
+        document.getElementById('simpleRows').insertAdjacentHTML('beforeend', row);
+        calcSimpleSGPA();
+    }
+
+    function calcSimpleSGPA() {
+        let totalCredits = 0, totalPoints = 0;
+        document.querySelectorAll('.simple-row').forEach(row => {
+            const credit = parseFloat(row.querySelector('.simple-credit').value) || 0;
+            const grade = parseFloat(row.querySelector('.simple-grade').value) || 0;
+            totalCredits += credit;
+            totalPoints += (credit * grade);
+        });
+        const sgpa = totalCredits === 0 ? 0 : (totalPoints / totalCredits).toFixed(2);
+        document.getElementById('finalSGPA').innerText = sgpa;
+    }
+
+    // ==========================================
+    // 2. ADVANCED CALCULATOR LOGIC
+    // ==========================================
+    function addAdvancedRow() {
+        const row = `
+        <tr class="adv-row">
+            <td><input type="text" class="form-control form-control-sm fw-bold" placeholder="Subject"></td>
+            <td>
+                <select class="form-select form-select-sm type-select bg-light" onchange="toggleAdvType(this)">
+                    <option value="theory">Theory</option>
+                    <option value="practical">Practical</option>
+                </select>
+            </td>
+            <td><input type="number" class="form-control form-control-sm adv-credit text-center" value="3" min="1" oninput="calcAdvSGPA()"></td>
+            
+            <td style="background-color: #f1f9ff;"><input type="number" class="form-control form-control-sm t1 text-center" placeholder="Max 40" oninput="calcAdvRow(this)"></td>
+            <td style="background-color: #f1f9ff;"><input type="number" class="form-control form-control-sm t2 text-center" placeholder="Max 40" oninput="calcAdvRow(this)"></td>
+            <td style="background-color: #fff8e1;"><input type="number" class="form-control form-control-sm assign text-center" placeholder="Max 20" oninput="calcAdvRow(this)"></td>
+            <td style="background-color: #f1f8e9;"><input type="number" class="form-control form-control-sm end text-center" placeholder="Max 100" oninput="calcAdvRow(this)"></td>
+            
+            <td class="fw-bold text-primary total-display bg-light">-</td>
+            <td class="fw-bold gp-display bg-light">0</td>
+            <td><button class="btn btn-sm text-danger" onclick="removeRow(this, 'adv')"><i class="bi bi-x-lg"></i></button></td>
+        </tr>`;
+        document.getElementById('advancedRows').insertAdjacentHTML('beforeend', row);
+    }
+
+    function toggleAdvType(select) {
+        const row = select.closest('tr');
+        const type = select.value;
+        const t1 = row.querySelector('.t1');
+        const t2 = row.querySelector('.t2');
+        const assign = row.querySelector('.assign');
+        const end = row.querySelector('.end');
+
+        // Reset
+        t1.value = ''; t2.value = ''; assign.value = ''; end.value = '';
+        
+        if(type === 'practical') {
+            t1.disabled = true; t1.classList.add('disabled-input'); t1.placeholder = "-";
+            t2.disabled = true; t2.classList.add('disabled-input'); t2.placeholder = "-";
+            assign.placeholder = "Int (50)";
+            end.placeholder = "Ext (50)";
+        } else {
+            t1.disabled = false; t1.classList.remove('disabled-input'); t1.placeholder = "Max 40";
+            t2.disabled = false; t2.classList.remove('disabled-input'); t2.placeholder = "Max 40";
+            assign.placeholder = "Max 20";
+            end.placeholder = "Max 100";
+        }
+        calcAdvSGPA();
+    }
+
+    function calcAdvRow(input) {
+        const row = input.closest('tr');
+        const type = row.querySelector('.type-select').value;
+        
+        let v1 = parseFloat(row.querySelector('.t1').value) || 0;
+        let v2 = parseFloat(row.querySelector('.t2').value) || 0;
+        let v3 = parseFloat(row.querySelector('.assign').value) || 0;
+        let v4 = parseFloat(row.querySelector('.end').value) || 0;
+
+        let total = 0;
+        if(type === 'theory') {
+            if(v1>40) v1=40; if(v2>40) v2=40; if(v3>20) v3=20; if(v4>100) v4=100; // Simple cap
+            total = (v1/40*15) + (v2/40*15) + v3 + (v4/100*50);
+        } else {
+            if(v3>50) v3=50; if(v4>50) v4=50;
+            total = v3 + v4;
+        }
+
+        row.querySelector('.total-display').innerText = total.toFixed(1);
+        
+        let gp = 0;
+        if(total >= 90) gp=10; else if(total >= 80) gp=9; else if(total >= 70) gp=8;
+        else if(total >= 60) gp=7; else if(total >= 50) gp=6; else if(total >= 45) gp=5;
+        else if(total >= 40) gp=4; else gp=0;
+
+        row.querySelector('.gp-display').innerText = gp;
+        calcAdvSGPA();
+    }
+
+    function calcAdvSGPA() {
+        let tc = 0, tp = 0;
+        document.querySelectorAll('.adv-row').forEach(row => {
+            const c = parseFloat(row.querySelector('.adv-credit').value) || 0;
+            const gp = parseFloat(row.querySelector('.gp-display').innerText) || 0;
+            tc += c;
+            tp += (c * gp);
+        });
+        const sgpa = tc === 0 ? 0 : (tp / tc).toFixed(2);
+        document.getElementById('finalSGPA').innerText = sgpa;
+    }
+
+    // Common Remove Function
+    function removeRow(btn, type) {
+        btn.closest('tr').remove();
+        if(type === 'simple') calcSimpleSGPA();
+        else calcAdvSGPA();
+    }
+
+    // Initialize Simple Mode on Load
+    addSimpleRow();
+</script>
+
+<%- include('includes/footer') %>

@@ -1,0 +1,144 @@
+<%- include('includes/header') %>
+
+<div class="container mt-4 mb-5">
+    
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+        
+        <div class="d-flex align-items-center mb-3 mb-md-0">
+            <a href="/pyq" class="text-decoration-none me-3 icon-hover-effect">
+                <i class="bi bi-arrow-left-circle-fill text-secondary" style="font-size: 2.5rem;"></i>
+            </a>
+            <div>
+                <h2 class="fw-bold text-dark m-0"><%= screen.screenName %></h2>
+                
+                <% if (screen.course) { %>
+                    <div class="d-flex flex-wrap gap-2 mt-1">
+                        <span class="px-2 py-1 rounded small fw-bold" style="background-color: #e3f2fd; color: #1565c0; border: 1px solid #bbdefb; font-size: 0.75rem;">
+                            <%= screen.course.toUpperCase() %>
+                        </span>
+                        <span class="px-2 py-1 rounded small fw-bold" style="background-color: #f1f8e9; color: #33691e; border: 1px solid #dcedc8; font-size: 0.75rem;">
+                             Sem <%= screen.semester %>
+                        </span>
+                        <span class="px-2 py-1 rounded small fw-bold" style="background-color: #f5f5f5; color: #616161; border: 1px solid #e0e0e0; font-size: 0.75rem;">
+                             <%= screen.year %>
+                        </span>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+        <% if(currUser) { %>
+            <button class="btn btn-outline-danger btn-sm rounded-pill fw-bold shadow-sm px-3" data-bs-toggle="modal" data-bs-target="#reportScreenModal">
+                <i class="bi bi-flag-fill me-1"></i> Report Issue
+            </button>
+        <% } %>
+
+    </div>
+
+    <% if(screen.papers && screen.papers.length > 0) { %>
+        
+        <div class="card shadow-lg border-0 overflow-hidden" style="border-radius: 15px;">
+            
+            <div class="card-header bg-dark text-white p-3 d-flex justify-content-between align-items-center">
+                <span class="small opacity-75"><i class="bi bi-eye-fill me-2"></i>Viewing Mode</span>
+                <span class="small opacity-75">
+                    <i class="bi bi-files me-1"></i> <%= screen.papers.length %> Papers
+                </span>
+            </div>
+
+            <div id="paperCarousel" class="carousel slide" data-bs-ride="false" style="background-color: #2c3e50;">
+                
+                <div class="carousel-inner">
+                    <% screen.papers.forEach((paper, index) => { %>
+                        <div class="carousel-item <%= index === 0 ? 'active' : '' %>" style="min-height: 80vh;">
+                            
+                            <div class="d-flex flex-column justify-content-center align-items-center h-100 py-4">
+                                
+                                <% if (paper.url.endsWith('.pdf')) { %>
+                                    <div class="bg-white p-1 rounded shadow-sm" style="width: 90%; height: 75vh;">
+                                        <iframe src="<%= paper.url %>" style="width:100%; height:100%;" frameborder="0"></iframe>
+                                    </div>
+                                <% } else { %>
+                                    <img src="<%= paper.url %>" class="d-block shadow" 
+                                         style="max-height: 75vh; max-width: 95%; object-fit: contain; border: 1px solid #444;" 
+                                         alt="Paper Page">
+                                <% } %>
+
+                                <div class="mt-4 text-center">
+                                    <span class="text-white-50 small d-block mb-2">
+                                        Paper <%= index + 1 %> of <%= screen.papers.length %>
+                                    </span>
+                                    
+                                    <a href="<%= paper.url.replace('/upload/', '/upload/fl_attachment/') %>" class="btn btn-success fw-bold rounded-pill px-4 shadow">
+                                        <i class="bi bi-download me-2"></i> Download This Paper
+                                    </a>
+                                </div>
+
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+
+                <% if(screen.papers.length > 1) { %>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#paperCarousel" data-bs-slide="prev" style="width: 8%;">
+                        <span class="carousel-control-prev-icon bg-dark rounded-circle p-3 shadow" aria-hidden="true" style="background-size: 50%;"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#paperCarousel" data-bs-slide="next" style="width: 8%;">
+                        <span class="carousel-control-next-icon bg-dark rounded-circle p-3 shadow" aria-hidden="true" style="background-size: 50%;"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                <% } %>
+
+            </div>
+            </div>
+
+    <% } else { %>
+        <div class="text-center py-5">
+            <div class="display-1 text-muted mb-3"><i class="bi bi-folder-x"></i></div>
+            <h3 class="fw-bold text-secondary">No papers found</h3>
+            <p class="text-muted">This subject collection is currently empty.</p>
+            <a href="/pyq" class="btn btn-primary rounded-pill px-4">Go Back</a>
+        </div>
+    <% } %>
+
+</div>
+
+<% if(currUser) { %>
+    <div class="modal fade" id="reportScreenModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold fs-6"><i class="bi bi-exclamation-triangle-fill me-2"></i>Report Collection</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="/report/Screen/<%= screen._id %>" method="POST">
+                    <div class="modal-body p-4">
+                        <p class="text-muted small mb-3">Is there something wrong with this subject collection?</p>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Reason</label>
+                            <select class="form-select bg-light" name="reason" required>
+                                <option value="Wrong Subject/Course">Wrong Subject details</option>
+                                <option value="Spam">Fake / Spam Content</option>
+                                <option value="Inappropriate Content">Inappropriate Content</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Details (Optional)</label>
+                            <textarea class="form-control bg-light" name="description" rows="3" placeholder="Please describe the issue..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light border-0">
+                        <button type="button" class="btn btn-light rounded-pill btn-sm fw-bold border" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger rounded-pill btn-sm fw-bold px-4">Submit Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+<% } %>
+
+<%- include('includes/footer') %>
