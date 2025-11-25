@@ -15,23 +15,45 @@ router.get('/signup', (req, res) => {
 router.post('/signup', wrapAsync(async (req, res) => {
     try {
         let { username, email, password } = req.body;
+
+        // --- 1. USERNAME VALIDATION (Nakli Naam Roko) ---
+        // Username kam se kam 4 character ka ho aur 'demo' ya 'admin' na ho
+        if (username.length < 4) {
+            req.flash("error", "Username must be at least 4 characters long!");
+            return res.redirect('/signup');
+        }
+        
+        const bannedNames = ['admin', 'demo', 'test', 'user', 'administrator'];
+        if (bannedNames.includes(username.toLowerCase())) {
+            req.flash("error", "This username is not allowed. Please use your real name.");
+            return res.redirect('/signup');
+        }
+
+        
+        const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+        if (!emailPattern.test(email)) {
+            req.flash("error", "Please enter a valid email address!");
+            return res.redirect('/signup');
+        }
+
+        // --- 3. PASSWORD VALIDATION (Strong Check) ---
+        if (password.length < 5) {
+            req.flash("error", "Password is too weak! Use at least 5 characters.");
+            return res.redirect('/signup');
+        }
+
+        // --- CREATE USER ---
         const newUser = new User({ email, username });
-
         const registeredUser = await User.register(newUser, password);
-       // console.log(registeredUser);
 
-        req.login(registeredUser, (err)=>{
-            if(err){
-                return next(err);
-            }
-        // MESSAGE: Signup Successful (Green)
-        req.flash("success", "Signup Successful! Welcome to PYQ Portal.");
-        res.redirect('/pyq'); // Redirect to the home page after successful signup
-        })
+        req.login(registeredUser, (err) => {
+            if (err) return next(err);
+            req.flash("success", "Signup Successful! Welcome to EduQuest.");
+            res.redirect('/pyq');
+        });
         
     } catch (e) {
-        // MESSAGE: Already Exist (Red)
-        req.flash("error", "User already registered with this email/username!");
+        req.flash("error", e.message);
         res.redirect('/signup');
     }
 }));

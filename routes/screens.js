@@ -28,11 +28,12 @@ router.get('/', wrapAsync(async (req, res) => {
     const totalScreens = await Screen.countDocuments(filter);
     const totalPages = Math.ceil(totalScreens / limit);
 
-    // 3. FETCH DATA (Skip & Limit)
+    // Fetch Data with Sorting
     const screens = await Screen.find(filter)
         .populate('owner')
-        .skip(startIndex) // Kitne chhodne hain
-        .limit(limit);    // Kitne lene hain
+        .sort({ _id: -1 }) 
+        .skip(startIndex)
+        .limit(limit);
 
     // 4. RENDER (Pass pagination data to frontend)
     res.render('home', { 
@@ -42,9 +43,17 @@ router.get('/', wrapAsync(async (req, res) => {
         totalPages 
     });
 }));
-// Display form to create a new screen
+// Display form to create a new screen (Curate Subject)
 router.get('/screens/new', isLoggedIn, wrapAsync(async (req, res) => {
-    const papers = await Paper.find({});
+    
+    // Filter: Sirf Current User ke papers jo 'isUsed: false' hain
+    const papers = await Paper.find({ 
+        owner: req.user._id, 
+        isUsed: false 
+    }).sort({ _id: -1 }) // Newest First
+    .limit(6);
+    // Note: Yaha hum limit nahi lagayenge taaki user purane unused papers bhi select kar sake
+    
     res.render('newScreen', { papers });
 }));
 
