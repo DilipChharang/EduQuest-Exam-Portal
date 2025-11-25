@@ -103,8 +103,8 @@ app.use((err, req, res, next) => {
     res.status(statusCode).send(message);
 });
 
-// Start the server
-const port = 3000;
+// app.js ke end mein
+const port = process.env.PORT || 3000; // Render ka port lega, nahi to 3000
 app.listen(port, () => {
-    console.log(`Serving on http://localhost:${port}`);
+    console.log(`Serving on port ${port}`);
 });
